@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Tarjeta Digital Pro | Jairo Rodríguez</title>
+  <style>
+    :root { --bg:#070b14; --card:#10182b; --card2:#17223b; --border:#253559; --text:#f8fafc; --muted:#94a3b8; --accent:#38bdf8; --green:#22c55e; }
+    * { box-sizing:border-box; }
+    body { margin:0; min-height:100vh; font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif; background:radial-gradient(circle at top,#172554,#070b14 60%); color:var(--text); display:grid; place-items:center; padding:20px 14px; }
+    .phone { width:min(100%,410px); background:var(--card); border:1px solid var(--border); border-radius:26px; overflow:hidden; box-shadow:0 24px 60px rgba(0,0,0,.55); }
+    .cover { height:108px; background:linear-gradient(135deg,#0284c7,#6366f1,#0ea5e9); position:relative; }
+    .avatar { width:92px; height:92px; border-radius:50%; background:#0f172a; border:4px solid var(--card); display:grid; place-items:center; font-size:2rem; font-weight:800; color:var(--accent); position:absolute; left:50%; bottom:-44px; transform:translateX(-50%); }
+    .body { padding:54px 22px 24px; text-align:center; }
+    h1 { margin:0; font-size:1.4rem; }
+    .role { margin:4px 0 6px; color:var(--accent); font-weight:600; font-size:.9rem; }
+    .bio { margin:0 auto 18px; color:var(--muted); font-size:.86rem; line-height:1.45; max-width:320px; }
+    .quick { display:grid; grid-template-columns:repeat(4,1fr); gap:8px; margin-bottom:16px; }
+    .qbtn { text-decoration:none; color:var(--text); background:var(--card2); border:1px solid var(--border); border-radius:14px; padding:11px 6px; font-size:.74rem; display:flex; flex-direction:column; align-items:center; gap:5px; transition:border-color .15s,transform .12s; }
+    .qbtn:hover { border-color:var(--accent); transform:translateY(-2px); }
+    .qbtn span { font-size:1.2rem; }
+    .cta { width:100%; border:0; border-radius:14px; padding:13px; font-weight:800; font-size:.95rem; cursor:pointer; margin-bottom:10px; }
+    .cta-save { background:var(--accent); color:#082f49; }
+    .cta-wa { background:var(--green); color:#052e16; }
+    .links { display:grid; gap:9px; margin-top:14px; text-align:left; }
+    .link { text-decoration:none; color:var(--text); background:var(--card2); border:1px solid var(--border); border-radius:12px; padding:12px 14px; display:flex; justify-content:space-between; align-items:center; font-size:.88rem; font-weight:600; }
+    .link:hover { border-color:var(--accent); }
+    .qr-box { margin-top:18px; background:var(--card2); border:1px solid var(--border); border-radius:16px; padding:16px; }
+    .qr-box img { width:152px; height:152px; background:#fff; padding:8px; border-radius:12px; }
+    .qr-box p { margin:8px 0 0; font-size:.78rem; color:var(--muted); }
+    .btn-copy { margin-top:10px; background:transparent; border:1px solid var(--border); color:var(--accent); border-radius:9px; padding:7px 12px; font-size:.8rem; font-weight:600; cursor:pointer; }
+  </style>
+</head>
+<body>
+  <article class="phone">
+    <div class="cover">
+      <div class="avatar">JR</div>
+    </div>
+    <div class="body">
+      <h1 id="p-name">Jairo Rodríguez</h1>
+      <div class="role" id="p-role">Desarrollo Web &amp; Automatización con IA</div>
+      <p class="bio" id="p-bio">Ayudo a empresas y negocios locales a vender más con páginas web modernas, cotizadores PDF, catálogos WhatsApp y agentes de IA 24/7.</p>
+
+      <div class="quick">
+        <a class="qbtn" id="lnk-wa" href="#" target="_blank"><span>💬</span>WhatsApp</a>
+        <a class="qbtn" id="lnk-tel" href="#"><span>📞</span>Llamar</a>
+        <a class="qbtn" id="lnk-mail" href="#"><span>✉️</span>Correo</a>
+        <a class="qbtn" id="lnk-web" href="https://1jairorodriguez1.github.io/web-empresa-demo/" target="_blank"><span>🌐</span>Web</a>
+      </div>
+
+      <button class="cta cta-save" id="btn-vcf">👤 Guardar Contacto en tu Celular (.vcf)</button>
+      <button class="cta cta-wa" id="btn-wa">💬 Cotizar mi Proyecto por WhatsApp</button>
+
+      <div class="links">
+        <a class="link" href="https://1jairorodriguez1.github.io/web-empresa-demo/" target="_blank">
+          <span>🚀 Portafolio y Planes de Servicios</span><span>→</span>
+        </a>
+        <a class="link" href="https://1jairorodriguez1.github.io/cotizador-pyme-pro/" target="_blank">
+          <span>📄 Demo: Cotizador Pro PDF para Pymes</span><span>→</span>
+        </a>
+      </div>
+
+      <div class="qr-box">
+        <img id="qr-img" alt="Código QR de la tarjeta" />
+        <p>Escanea este QR para abrir y guardar mi tarjeta digital</p>
+        <button class="btn-copy" id="btn-copy">🔗 Copiar enlace de mi tarjeta</button>
+      </div>
+    </div>
+  </article>
+
+  <script>
+    const PROFILE = {
+      name: "Jairo Rodriguez",
+      org: "Soluciones Digitales & IA",
+      role: "Desarrollo Web y Automatizacion con IA",
+      phone: "+573001234567",
+      email: "jairorodriguez7777@gmail.com",
+      web: "https://1jairorodriguez1.github.io/web-empresa-demo/"
+    };
+
+    const cleanPhone = PROFILE.phone.replace(/\D/g, "");
+    document.getElementById("lnk-wa").href = `https://wa.me/${cleanPhone}?text=${encodeURIComponent("Hola Jairo, vi tu tarjeta digital y quiero información sobre tus servicios.")}`;
+    document.getElementById("lnk-tel").href = `tel:${PROFILE.phone}`;
+    document.getElementById("lnk-mail").href = `mailto:${PROFILE.email}`;
+    document.getElementById("btn-wa").onclick = () => window.open(document.getElementById("lnk-wa").href, "_blank");
+
+    document.getElementById("btn-vcf").onclick = () => {
+      const vcf = [
+        "BEGIN:VCARD",
+        "VERSION:3.0",
+        `FN:${PROFILE.name}`,
+        `ORG:${PROFILE.org}`,
+        `TITLE:${PROFILE.role}`,
+        `TEL;TYPE=CELL:${PROFILE.phone}`,
+        `EMAIL:${PROFILE.email}`,
+        `URL:${PROFILE.web}`,
+        "END:VCARD"
+      ].join("\n");
+      const blob = new Blob([vcf], { type: "text/vcard;charset=utf-8" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = "Jairo-Rodriguez.vcf";
+      a.click();
+    };
+
+    const currentUrl = window.location.href;
+    document.getElementById("qr-img").src = `https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=${encodeURIComponent(currentUrl)}`;
+    document.getElementById("btn-copy").onclick = async () => {
+      try {
+        await navigator.clipboard.writeText(currentUrl);
+        document.getElementById("btn-copy").textContent = "✅ ¡Enlace copiado!";
+        setTimeout(() => document.getElementById("btn-copy").textContent = "🔗 Copiar enlace de mi tarjeta", 2000);
+      } catch {}
+    };
+  </script>
+</body>
+</html>

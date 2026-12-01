@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MiniPOS Pro | Ventas e Inventario para Negocios</title>
+  <style>
+    :root { --bg:#0a0f1d; --card:#121a2f; --card2:#1a2542; --border:#27375e; --text:#f8fafc; --muted:#94a3b8; --accent:#38bdf8; --green:#22c55e; --warn:#f59e0b; --red:#ef4444; }
+    * { box-sizing:border-box; }
+    body { margin:0; font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif; background:var(--bg); color:var(--text); }
+    header { background:var(--card); border-bottom:1px solid var(--border); padding:14px 20px; display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:12px; }
+    header h1 { margin:0; font-size:1.15rem; }
+    .kpis { display:flex; gap:12px; flex-wrap:wrap; }
+    .kpi { background:var(--card2); border:1px solid var(--border); border-radius:10px; padding:7px 12px; font-size:.82rem; }
+    .kpi strong { color:var(--green); font-size:.95rem; margin-left:4px; }
+    .wrap { max-width:1320px; margin:0 auto; padding:18px; display:grid; grid-template-columns:1.25fr .75fr; gap:18px; align-items:start; }
+    .card { background:var(--card); border:1px solid var(--border); border-radius:14px; padding:16px; margin-bottom:16px; }
+    h2 { margin:0 0 12px; font-size:1rem; color:var(--accent); }
+    .row { display:flex; gap:8px; flex-wrap:wrap; align-items:center; justify-content:space-between; }
+    input, select { background:var(--bg); color:var(--text); border:1px solid var(--border); border-radius:9px; padding:8px 10px; font:inherit; font-size:.88rem; }
+    .btn { border:0; border-radius:9px; padding:9px 13px; font-weight:700; cursor:pointer; font-size:.85rem; }
+    .btn-primary { background:var(--accent); color:#082f49; }
+    .btn-green { background:var(--green); color:#052e16; }
+    .btn-sec { background:var(--card2); color:var(--text); border:1px solid var(--border); }
+    .prod-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(195px,1fr)); gap:10px; margin-top:12px; }
+    .pcard { background:var(--card2); border:1px solid var(--border); border-radius:12px; padding:12px; display:flex; flex-direction:column; justify-content:space-between; gap:8px; }
+    .pcard h3 { margin:0; font-size:.92rem; }
+    .stock { font-size:.76rem; color:var(--muted); }
+    .stock.low { color:var(--warn); font-weight:700; }
+    .stock.out { color:var(--red); font-weight:700; }
+    .price { font-weight:800; color:#7dd3fc; font-size:.98rem; }
+    .cart-row { display:flex; justify-content:space-between; align-items:center; padding:8px 0; border-bottom:1px solid var(--border); font-size:.86rem; gap:8px; }
+    .sale-row { background:var(--card2); border-radius:9px; padding:9px 11px; margin-top:8px; font-size:.82rem; display:flex; justify-content:space-between; }
+    .add-form { display:grid; grid-template-columns:1.5fr 1fr .8fr auto; gap:8px; }
+    @media (max-width:900px) { .wrap { grid-template-columns:1fr; } .add-form { grid-template-columns:1fr 1fr; } }
+  </style>
+</head>
+<body>
+  <header>
+    <div>
+      <h1>📦 MiniPOS Pro — Caja e Inventario</h1>
+    </div>
+    <div class="kpis">
+      <div class="kpi">Ventas hoy:<strong id="kpi-count">0</strong></div>
+      <div class="kpi">Ingresos hoy:<strong id="kpi-total">$0</strong></div>
+      <button class="btn btn-sec" id="btn-csv">📊 Exportar Excel (.csv)</button>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section>
+      <div class="card">
+        <div class="row">
+          <h2 style="margin:0">🛒 Productos en Inventario</h2>
+          <input id="search" type="search" placeholder="Buscar producto..." style="min-width:210px" />
+        </div>
+        <div class="prod-grid" id="prod-grid"></div>
+      </div>
+
+      <div class="card">
+        <h2>➕ Agregar / Reponer Producto</h2>
+        <form class="add-form" id="add-form">
+          <input id="np-name" type="text" placeholder="Nombre del producto" required />
+          <input id="np-price" type="number" min="100" placeholder="Precio (COP)" required />
+          <input id="np-stock" type="number" min="1" placeholder="Stock" required />
+          <button class="btn btn-primary" type="submit">Agregar</button>
+        </form>
+      </div>
+    </section>
+
+    <aside>
+      <div class="card">
+        <h2>🧾 Caja Rápida</h2>
+        <div id="cart-list"><p style="color:#94a3b8;font-size:.85rem">Toca un producto para agregarlo a la venta.</p></div>
+        <div class="row" style="margin-top:14px;font-size:1.1rem">
+          <strong>TOTAL:</strong>
+          <strong id="cart-total" style="color:#22c55e">$0</strong>
+        </div>
+        <div style="margin-top:12px;display:grid;gap:8px">
+          <select id="pay-method">
+            <option>Efectivo</option>
+            <option>Nequi</option>
+            <option>Daviplata</option>
+            <option>Tarjeta / Datáfono</option>
+          </select>
+          <button class="btn btn-green" id="btn-sell" style="width:100%;padding:12px">✅ Registrar Venta y Descontar Stock</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>📋 Historial de Ventas del Día</h2>
+        <div id="sales-list"><p style="color:#94a3b8;font-size:.82rem">Sin ventas registradas todavía.</p></div>
+      </div>
+    </aside>
+  </main>
+
+  <script>
+    const K_PRODS = "minipos_prods_v1";
+    const K_SALES = "minipos_sales_v1";
+    const DEFAULT_PRODS = [
+      { id:1, name:"Cemento Gris 50kg", price:34000, stock:25 },
+      { id:2, name:"Pintura Vinilo Blanco 1Gal", price:62000, stock:12 },
+      { id:3, name:"Juego Destornilladores x6", price:28500, stock:8 },
+      { id:4, name:"Cinta Aislante 3M", price:6500, stock:40 },
+      { id:5, name:"Taladro Percutor 650W", price:195000, stock:4 },
+      { id:6, name:"Brocha Profesional 3\"", price:11000, stock:18 }
+    ];
+
+    let prods = JSON.parse(localStorage.getItem(K_PRODS) || "null") || DEFAULT_PRODS;
+    let sales = JSON.parse(localStorage.getItem(K_SALES) || "[]");
+    const cart = new Map();
+    const fmt = (n) => new Intl.NumberFormat("es-CO",{style:"currency",currency:"COP",maximumFractionDigits:0}).format(n);
+
+    function save() {
+      localStorage.setItem(K_PRODS, JSON.stringify(prods));
+      localStorage.setItem(K_SALES, JSON.stringify(sales));
+    }
+
+    function renderProds() {
+      const q = document.getElementById("search").value.trim().toLowerCase();
+      const list = prods.filter(p => !q || p.name.toLowerCase().includes(q));
+      document.getElementById("prod-grid").innerHTML = list.map(p => {
+        const cls = p.stock <= 0 ? "out" : p.stock <= 5 ? "low" : "";
+        return `<div class="pcard">
+          <div>
+            <h3>${p.name}</h3>
+            <div class="stock ${cls}">Stock: ${p.stock} uds</div>
+          </div>
+          <div class="row">
+            <span class="price">${fmt(p.price)}</span>
+            <button class="btn btn-primary" ${p.stock<=0?'disabled':''} onclick="addCart(${p.id})">+ Vender</button>
+          </div>
+        </div>`;
+      }).join("");
+    }
+
+    window.addCart = (id) => {
+      const p = prods.find(x => x.id === id);
+      if (!p) return;
+      const cur = cart.get(id) || 0;
+      if (cur >= p.stock) return alert("No hay más stock disponible.");
+      cart.set(id, cur + 1);
+      renderCart();
+    };
+
+    window.remCart = (id) => {
+      const cur = (cart.get(id) || 0) - 1;
+      if (cur <= 0) cart.delete(id); else cart.set(id, cur);
+      renderCart();
+    };
+
+    function renderCart() {
+      let total = 0;
+      const rows = [];
+      for (const [id, qty] of cart.entries()) {
+        const p = prods.find(x => x.id === id);
+        if (!p) continue;
+        total += p.price * qty;
+        rows.push(`<div class="cart-row"><div><strong>${qty}x ${p.name}</strong></div><div>${fmt(p.price*qty)} <button class="btn btn-sec" style="padding:3px 7px;margin-left:6px" onclick="remCart(${id})">-</button></div></div>`);
+      }
+      document.getElementById("cart-list").innerHTML = rows.length ? rows.join("") : `<p style="color:#94a3b8;font-size:.85rem">Toca un producto para agregarlo a la venta.</p>`;
+      document.getElementById("cart-total").textContent = fmt(total);
+    }
+
+    function renderSales() {
+      document.getElementById("kpi-count").textContent = sales.length;
+      const sum = sales.reduce((a,s) => a + s.total, 0);
+      document.getElementById("kpi-total").textContent = fmt(sum);
+      const el = document.getElementById("sales-list");
+      if (!sales.length) return;
+      el.innerHTML = sales.slice(0,12).map(s =>
+        `<div class="sale-row"><div><strong>${s.hora} · ${s.pago}</strong><div style="color:#94a3b8">${s.resumen}</div></div><strong style="color:#22c55e">${fmt(s.total)}</strong></div>`
+      ).join("");
+    }
+
+    document.getElementById("btn-sell").onclick = () => {
+      if (!cart.size) return alert("Agrega productos a la caja primero.");
+      let total = 0;
+      const parts = [];
+      for (const [id, qty] of cart.entries()) {
+        const p = prods.find(x => x.id === id);
+        if (!p || p.stock < qty) return alert(`Stock insuficiente para ${p?.name}`);
+        p.stock -= qty;
+        total += p.price * qty;
+        parts.push(`${qty}x ${p.name}`);
+      }
+      const now = new Date();
+      sales.unshift({
+        fecha: now.toLocaleDateString("es-CO"),
+        hora: now.toLocaleTimeString("es-CO", { hour:"2-digit", minute:"2-digit" }),
+        pago: document.getElementById("pay-method").value,
+        resumen: parts.join(", "),
+        total
+      });
+      cart.clear();
+      save();
+      renderProds(); renderCart(); renderSales();
+    };
+
+    document.getElementById("add-form").onsubmit = (e) => {
+      e.preventDefault();
+      const name = document.getElementById("np-name").value.trim();
+      const price = Number(document.getElementById("np-price").value);
+      const stock = Number(document.getElementById("np-stock").value);
+      if (!name || price <= 0 || stock <= 0) return;
+      prods.unshift({ id: Date.now(), name, price, stock });
+      e.target.reset();
+      save(); renderProds();
+    };
+
+    document.getElementById("btn-csv").onclick = () => {
+      if (!sales.length) return alert("Registra al menos una venta para exportar el reporte.");
+      const header = "Fecha,Hora,Metodo de Pago,Detalle,Total\n";
+      const rows = sales.map(s => `"${s.fecha}","${s.hora}","${s.pago}","${s.resumen.replace(/"/g,'""')}",${s.total}`).join("\n");
+      const blob = new Blob(["\uFEFF" + header + rows], { type:"text/csv;charset=utf-8;" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = `reporte-ventas-${new Date().toISOString().slice(0,10)}.csv`;
+      a.click();
+    };
+
+    document.getElementById("search").oninput = renderProds;
+    renderProds(); renderCart(); renderSales();
+  </script>
+</body>
+</html>

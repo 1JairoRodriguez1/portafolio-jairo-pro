@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Portafolio de Soluciones Digitales | Jairo Rodríguez</title>
+  <style>
+    :root { --bg:#070b14; --card:#10182b; --border:#243356; --text:#f8fafc; --muted:#94a3b8; --accent:#38bdf8; --green:#22c55e; }
+    * { box-sizing:border-box; }
+    body { margin:0; font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif; background:radial-gradient(circle at top,#172554,#070b14 55%); color:var(--text); }
+    .wrap { max-width:1100px; margin:0 auto; padding:36px 18px 64px; }
+    .hero { text-align:center; max-width:720px; margin:0 auto 34px; }
+    .pill { display:inline-block; background:rgba(56,189,248,.14); color:var(--accent); border:1px solid rgba(56,189,248,.35); padding:6px 14px; border-radius:999px; font-size:.8rem; font-weight:700; }
+    h1 { margin:14px 0 10px; font-size:2.1rem; line-height:1.15; }
+    .hero p { margin:0; color:var(--muted); font-size:1rem; line-height:1.55; }
+    .grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(300px,1fr)); gap:18px; }
+    .card { background:var(--card); border:1px solid var(--border); border-radius:18px; padding:22px; display:flex; flex-direction:column; justify-content:space-between; gap:14px; transition:transform .15s,border-color .15s; }
+    .card:hover { transform:translateY(-3px); border-color:var(--accent); }
+    .icon { font-size:2rem; }
+    .card h2 { margin:8px 0 6px; font-size:1.15rem; }
+    .card p { margin:0; color:var(--muted); font-size:.88rem; line-height:1.5; }
+    .tag-row { display:flex; flex-wrap:wrap; gap:6px; margin-top:10px; }
+    .tag { background:#182440; color:#cbd5e1; font-size:.73rem; padding:4px 9px; border-radius:999px; }
+    .btn { display:inline-block; text-align:center; text-decoration:none; background:var(--accent); color:#082f49; font-weight:800; padding:11px 14px; border-radius:11px; font-size:.9rem; }
+    .cta-box { margin-top:34px; text-align:center; background:var(--card); border:1px solid var(--border); border-radius:18px; padding:26px 20px; }
+    .btn-wa { display:inline-block; margin-top:12px; text-decoration:none; background:var(--green); color:#052e16; font-weight:800; padding:13px 22px; border-radius:12px; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header class="hero">
+      <span class="pill">PORTAFOLIO EN VIVO · JAIRO RODRÍGUEZ</span>
+      <h1>Soluciones Web y Automatización listas para tu negocio</h1>
+      <p>Prueba en vivo cada una de estas aplicaciones interactivas. Todas se entregan personalizadas con el logo, colores, productos y WhatsApp de tu empresa.</p>
+    </header>
+
+    <section class="grid">
+      <article class="card">
+        <div>
+          <div class="icon">🍔</div>
+          <h2>Menú Digital + Pedidos WhatsApp</h2>
+          <p>Catálogo interactivo con categorías, buscador, carrito en vivo, dirección de entrega y envío automático del ticket al WhatsApp del negocio.</p>
+          <div class="tag-row"><span class="tag">Restaurantes</span><span class="tag">Tiendas</span><span class="tag">WhatsApp</span></div>
+        </div>
+        <a class="btn" href="./menu-pedidos-whatsapp.html">Probar Demo en Vivo →</a>
+      </article>
+
+      <article class="card">
+        <div>
+          <div class="icon">📅</div>
+          <h2>Sistema de Agendamiento de Citas</h2>
+          <p>Reserva online por servicio, especialista, fecha y hora con confirmación inmediata por WhatsApp y recordatorio descargable (.ics).</p>
+          <div class="tag-row"><span class="tag">Clínicas</span><span class="tag">Barberías</span><span class="tag">Talleres</span></div>
+        </div>
+        <a class="btn" href="./agenda-citas-pro.html">Probar Demo en Vivo →</a>
+      </article>
+
+      <article class="card">
+        <div>
+          <div class="icon">📱</div>
+          <h2>Tarjeta Digital Interactiva + QR</h2>
+          <p>Tarjeta ejecutiva con botones directos, descarga de contacto (.vcf) al celular en 1 toque y código QR automático para compartir en persona.</p>
+          <div class="tag-row"><span class="tag">Ejecutivos</span><span class="tag">Inmobiliarias</span><span class="tag">QR</span></div>
+        </div>
+        <a class="btn" href="./tarjeta-digital-qr.html">Probar Demo en Vivo →</a>
+      </article>
+
+      <article class="card">
+        <div>
+          <div class="icon">📦</div>
+          <h2>MiniPOS: Ventas e Inventario</h2>
+          <p>Control de stock con alertas, caja rápida, cierre del día en tiempo real y exportación de reportes de ventas a Excel (.csv).</p>
+          <div class="tag-row"><span class="tag">Ferreterías</span><span class="tag">Comercios</span><span class="tag">Excel</span></div>
+        </div>
+        <a class="btn" href="./pos-inventario-pyme.html">Probar Demo en Vivo →</a>
+      </article>
+
+      <article class="card">
+        <div>
+          <div class="icon">📄</div>
+          <h2>Cotizador Pro PDF para Pymes</h2>
+          <p>Genera cotizaciones profesionales en PDF con logo, consecutivo, IVA, descuento, historial guardado y resumen por WhatsApp.</p>
+          <div class="tag-row"><span class="tag">Pymes</span><span class="tag">PDF</span><span class="tag">Cotizaciones</span></div>
+        </div>
+        <a class="btn" href="https://1jairorodriguez1.github.io/cotizador-pyme-pro/" target="_blank">Probar Demo en Vivo →</a>
+      </article>
+
+      <article class="card">
+        <div>
+          <div class="icon">🚀</div>
+          <h2>Landing Page Corporativa + IA</h2>
+          <p>Página profesional de servicios, planes de precios y captura de clientes potenciales conectada directamente a WhatsApp.</p>
+          <div class="tag-row"><span class="tag">Empresas</span><span class="tag">Servicios</span><span class="tag">Ventas</span></div>
+        </div>
+        <a class="btn" href="https://1jairorodriguez1.github.io/web-empresa-demo/" target="_blank">Probar Demo en Vivo →</a>
+      </article>
+    </section>
+
+    <div class="cta-box">
+      <h2 style="margin:0 0 6px">¿Quieres una de estas soluciones personalizada para tu empresa?</h2>
+      <p style="margin:0;color:#94a3b8">Escríbeme por WhatsApp y te cotizo hoy mismo con entrega rápida.</p>
+      <a class="btn-wa" href="https://wa.me/573001234567?text=Hola%20Jairo%2C%20vi%20tu%20portafolio%20y%20quiero%20cotizar%20una%20soluci%C3%B3n%20para%20mi%20negocio" target="_blank">💬 Hablar por WhatsApp</a>
+    </div>
+  </div>
+</body>
+</html>

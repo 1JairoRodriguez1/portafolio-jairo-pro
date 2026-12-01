@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AgendaPro | Sistema de Citas Online</title>
+  <style>
+    :root { --bg:#090e1a; --card:#11192c; --card2:#19243d; --border:#263559; --text:#f8fafc; --muted:#94a3b8; --accent:#38bdf8; --green:#22c55e; }
+    * { box-sizing:border-box; }
+    body { margin:0; font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif; background:var(--bg); color:var(--text); }
+    .wrap { max-width:960px; margin:0 auto; padding:24px 16px 60px; }
+    .hero { text-align:center; margin-bottom:24px; }
+    .tag { display:inline-block; background:rgba(56,189,248,.14); color:var(--accent); border:1px solid rgba(56,189,248,.35); padding:5px 12px; border-radius:999px; font-size:.78rem; font-weight:700; }
+    h1 { margin:10px 0 6px; font-size:1.75rem; }
+    .sub { margin:0; color:var(--muted); font-size:.95rem; }
+    .grid { display:grid; grid-template-columns:1.15fr .85fr; gap:18px; align-items:start; }
+    .card { background:var(--card); border:1px solid var(--border); border-radius:16px; padding:18px; }
+    h2 { margin:0 0 14px; font-size:1.02rem; color:var(--accent); }
+    .services { display:grid; gap:10px; }
+    .srv { background:var(--card2); border:1px solid var(--border); border-radius:12px; padding:12px 14px; display:flex; justify-content:space-between; align-items:center; cursor:pointer; }
+    .srv.active { border-color:var(--accent); background:rgba(56,189,248,.12); }
+    .srv strong { display:block; font-size:.95rem; }
+    .srv span { font-size:.8rem; color:var(--muted); }
+    .srv .p { font-weight:800; color:#7dd3fc; }
+    .slots { display:grid; grid-template-columns:repeat(auto-fill,minmax(92px,1fr)); gap:8px; margin-top:10px; }
+    .slot { background:var(--card2); border:1px solid var(--border); color:var(--text); border-radius:9px; padding:9px 6px; font-weight:600; font-size:.85rem; cursor:pointer; }
+    .slot.active { background:var(--accent); color:#082f49; border-color:var(--accent); }
+    label { display:block; margin-top:12px; font-size:.8rem; color:var(--muted); }
+    input, select { width:100%; margin-top:4px; background:var(--bg); color:var(--text); border:1px solid var(--border); border-radius:10px; padding:9px 11px; font:inherit; }
+    .summary { background:var(--card2); border-radius:12px; padding:14px; font-size:.88rem; line-height:1.6; margin-bottom:14px; }
+    .btn { width:100%; border:0; border-radius:11px; padding:12px; font-weight:800; font-size:.95rem; cursor:pointer; margin-top:8px; }
+    .btn-wa { background:var(--green); color:#052e16; }
+    .btn-cal { background:var(--card2); color:var(--text); border:1px solid var(--border); }
+    .list { margin-top:14px; display:grid; gap:8px; }
+    .cita-item { background:var(--card2); border-left:3px solid var(--green); border-radius:9px; padding:10px 12px; font-size:.82rem; }
+    @media (max-width:780px) { .grid { grid-template-columns:1fr; } }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="hero">
+      <span class="tag">CLÍNICA DENTAL &amp; ESTÉTICA SONRISA PRO</span>
+      <h1>Agenda tu Cita Online en 30 segundos</h1>
+      <p class="sub">Elige tu servicio, fecha y horario disponible. Confirmación inmediata por WhatsApp.</p>
+    </div>
+
+    <div class="grid">
+      <div class="card">
+        <h2>1. Elige el servicio</h2>
+        <div class="services" id="services"></div>
+
+        <h2 style="margin-top:20px">2. Fecha y horario</h2>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+          <label style="margin-top:0">Fecha de la cita
+            <input id="fecha" type="date" />
+          </label>
+          <label style="margin-top:0">Especialista
+            <select id="pro">
+              <option>Dra. Camila Rojas</option>
+              <option>Dr. Andrés Silva</option>
+              <option>Primer especialista disponible</option>
+            </select>
+          </label>
+        </div>
+        <div class="slots" id="slots"></div>
+      </div>
+
+      <div class="card">
+        <h2>3. Tus datos y confirmación</h2>
+        <div class="summary" id="summary"></div>
+        <label>Nombre completo
+          <input id="cli-name" type="text" placeholder="Ej: María Fernanda López" />
+        </label>
+        <label>Teléfono / WhatsApp
+          <input id="cli-tel" type="tel" placeholder="Ej: 300 123 4567" />
+        </label>
+        <button class="btn btn-wa" id="btn-wa">💬 Confirmar Cita por WhatsApp</button>
+        <button class="btn btn-cal" id="btn-ics">📅 Guardar Recordatorio (.ics)</button>
+
+        <h2 style="margin-top:20px">✅ Citas reservadas hoy</h2>
+        <div class="list" id="citas-list"><span style="color:#94a3b8;font-size:.82rem">Aún no has reservado citas.</span></div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const WHATSAPP_CLINICA = "573001234567";
+    const SERVICES = [
+      { id:1, name:"Valoración y Diagnóstico General", dur:30, price:60000 },
+      { id:2, name:"Limpieza Dental Ultrasónica", dur:45, price:110000 },
+      { id:3, name:"Blanqueamiento LED Profesional", dur:60, price:320000 },
+      { id:4, name:"Control de Ortodoncia", dur:30, price:95000 }
+    ];
+    const HOURS = ["08:30","09:30","10:30","11:30","14:00","15:00","16:00","17:00","18:00"];
+    const fmt = (n) => new Intl.NumberFormat("es-CO",{style:"currency",currency:"COP",maximumFractionDigits:0}).format(n);
+
+    let selSrv = SERVICES[0];
+    let selHour = HOURS[1];
+
+    const today = new Date();
+    document.getElementById("fecha").value = new Date(today.getTime() - today.getTimezoneOffset()*60000).toISOString().slice(0,10);
+
+    function renderServices() {
+      document.getElementById("services").innerHTML = SERVICES.map(s =>
+        `<div class="srv ${s.id===selSrv.id?'active':''}" onclick="pickSrv(${s.id})">
+          <div><strong>${s.name}</strong><span>⏱️ ${s.dur} min</span></div>
+          <div class="p">${fmt(s.price)}</div>
+        </div>`
+      ).join("");
+    }
+
+    function renderSlots() {
+      document.getElementById("slots").innerHTML = HOURS.map(h =>
+        `<button type="button" class="slot ${h===selHour?'active':''}" onclick="pickHour('${h}')">${h}</button>`
+      ).join("");
+    }
+
+    function updateSummary() {
+      const f = document.getElementById("fecha").value;
+      const pro = document.getElementById("pro").value;
+      document.getElementById("summary").innerHTML =
+        `<div><strong>Servicio:</strong> ${selSrv.name} (${selSrv.dur} min)</div>` +
+        `<div><strong>Valor:</strong> ${fmt(selSrv.price)}</div>` +
+        `<div><strong>Fecha y hora:</strong> ${f} a las ${selHour}</div>` +
+        `<div><strong>Profesional:</strong> ${pro}</div>`;
+    }
+
+    function saveLocalBooking(name) {
+      const arr = JSON.parse(localStorage.getItem("citas_pro_v1") || "[]");
+      arr.unshift({ srv: selSrv.name, fecha: document.getElementById("fecha").value, hora: selHour, pro: document.getElementById("pro").value, name });
+      localStorage.setItem("citas_pro_v1", JSON.stringify(arr.slice(0,10)));
+      renderBookings();
+    }
+
+    function renderBookings() {
+      const arr = JSON.parse(localStorage.getItem("citas_pro_v1") || "[]");
+      const el = document.getElementById("citas-list");
+      if (!arr.length) return;
+      el.innerHTML = arr.map(c => `<div class="cita-item"><strong>${c.srv}</strong><div>📅 ${c.fecha} · ⏰ ${c.hora} · ${c.pro}</div></div>`).join("");
+    }
+
+    window.pickSrv = (id) => { selSrv = SERVICES.find(s => s.id===id); renderServices(); updateSummary(); };
+    window.pickHour = (h) => { selHour = h; renderSlots(); updateSummary(); };
+    document.getElementById("fecha").onchange = updateSummary;
+    document.getElementById("pro").onchange = updateSummary;
+
+    document.getElementById("btn-wa").onclick = () => {
+      const name = document.getElementById("cli-name").value.trim() || "Paciente";
+      const tel = document.getElementById("cli-tel").value.trim();
+      const f = document.getElementById("fecha").value;
+      const pro = document.getElementById("pro").value;
+      saveLocalBooking(name);
+      const msg = `📅 *SOLICITUD DE CITA ONLINE*\n\n👤 *Paciente:* ${name}${tel ? `\n📱 *Tel:* ${tel}`:""}\n🦷 *Servicio:* ${selSrv.name}\n👩‍⚕️ *Especialista:* ${pro}\n🗓️ *Fecha:* ${f}\n⏰ *Hora:* ${selHour}\n💰 *Valor:* ${fmt(selSrv.price)}`;
+      window.open(`https://wa.me/${WHATSAPP_CLINICA}?text=${encodeURIComponent(msg)}`, "_blank");
+    };
+
+    document.getElementById("btn-ics").onclick = () => {
+      const f = document.getElementById("fecha").value.replace(/-/g,"");
+      const [hh,mm] = selHour.split(":");
+      const dtStart = `${f}T${hh}${mm}00`;
+      const endMin = Number(hh)*60 + Number(mm) + selSrv.dur;
+      const dtEnd = `${f}T${String(Math.floor(endMin/60)).padStart(2,"0")}${String(endMin%60).padStart(2,"0")}00`;
+      const ics = `BEGIN:VCALENDAR\nVERSION:2.0\nBEGIN:VEVENT\nDTSTART:${dtStart}\nDTEND:${dtEnd}\nSUMMARY:Cita - ${selSrv.name}\nDESCRIPTION:Con ${document.getElementById("pro").value}\nEND:VEVENT\nEND:VCALENDAR`;
+      const blob = new Blob([ics], { type:"text/calendar;charset=utf-8" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = `cita-${f}.ics`;
+      a.click();
+    };
+
+    renderServices(); renderSlots(); updateSummary(); renderBookings();
+  </script>
+</body>
+</html>

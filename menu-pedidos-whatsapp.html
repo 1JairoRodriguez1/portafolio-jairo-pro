@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>La Brasa Urbana | Menú Digital y Pedidos por WhatsApp</title>
+  <style>
+    :root { --bg:#0d1117; --card:#161b22; --card2:#1f2630; --border:#2b3441; --text:#f3f4f6; --muted:#9ca3af; --brand:#f97316; --green:#22c55e; }
+    * { box-sizing: border-box; }
+    body { margin:0; font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif; background:var(--bg); color:var(--text); padding-bottom:92px; }
+    header { position:sticky; top:0; z-index:20; background:rgba(13,17,23,.92); backdrop-filter:blur(10px); border-bottom:1px solid var(--border); padding:14px 18px; }
+    .head-in { max-width:1050px; margin:0 auto; display:flex; flex-wrap:wrap; gap:12px; align-items:center; justify-content:space-between; }
+    .brand { display:flex; align-items:center; gap:12px; }
+    .logo { width:44px; height:44px; border-radius:12px; background:linear-gradient(135deg,#f97316,#ef4444); display:grid; place-items:center; font-size:1.4rem; }
+    .brand h1 { margin:0; font-size:1.15rem; }
+    .brand p { margin:2px 0 0; font-size:.8rem; color:var(--muted); }
+    .search { flex:1; min-width:210px; max-width:340px; }
+    .search input { width:100%; background:var(--card); color:var(--text); border:1px solid var(--border); border-radius:999px; padding:9px 14px; font:inherit; font-size:.9rem; }
+    .wrap { max-width:1050px; margin:0 auto; padding:18px; }
+    .cats { display:flex; gap:8px; overflow-x:auto; padding-bottom:6px; margin-bottom:16px; }
+    .cat { border:1px solid var(--border); background:var(--card); color:var(--text); padding:8px 14px; border-radius:999px; cursor:pointer; font-weight:600; font-size:.85rem; white-space:nowrap; }
+    .cat.active { background:var(--brand); color:#1f0a00; border-color:var(--brand); }
+    .grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(250px,1fr)); gap:14px; }
+    .prod { background:var(--card); border:1px solid var(--border); border-radius:16px; padding:16px; display:flex; flex-direction:column; justify-content:space-between; gap:10px; transition:transform .12s,border-color .15s; }
+    .prod:hover { transform:translateY(-2px); border-color:var(--brand); }
+    .emoji { font-size:2.2rem; width:56px; height:56px; border-radius:14px; background:var(--card2); display:grid; place-items:center; }
+    .prod h3 { margin:0; font-size:1.02rem; }
+    .prod p { margin:4px 0 0; font-size:.83rem; color:var(--muted); line-height:1.4; }
+    .prod-foot { display:flex; align-items:center; justify-content:space-between; margin-top:6px; }
+    .price { font-weight:800; font-size:1.05rem; color:#fdba74; }
+    .btn-add { background:var(--brand); color:#1f0a00; border:0; border-radius:10px; padding:8px 13px; font-weight:700; cursor:pointer; }
+    .qty-ctrl { display:flex; align-items:center; gap:8px; background:var(--card2); border-radius:10px; padding:4px 8px; }
+    .qty-ctrl button { background:var(--brand); color:#1f0a00; border:0; width:26px; height:26px; border-radius:7px; font-weight:800; cursor:pointer; }
+    .bar { position:fixed; bottom:14px; left:50%; transform:translateX(-50%); width:min(94%,620px); background:var(--green); color:#052e16; border-radius:16px; padding:14px 18px; display:flex; align-items:center; justify-content:space-between; font-weight:800; box-shadow:0 14px 35px rgba(0,0,0,.5); cursor:pointer; z-index:30; }
+    .bar.hidden { display:none; }
+    .modal-bg { position:fixed; inset:0; background:rgba(0,0,0,.72); display:none; align-items:flex-end; justify-content:center; z-index:40; }
+    .modal-bg.open { display:flex; }
+    .modal { width:min(100%,540px); max-height:90vh; overflow-y:auto; background:var(--card); border-top:1px solid var(--border); border-radius:20px 20px 0 0; padding:20px; }
+    .row { display:flex; align-items:center; justify-content:space-between; gap:10px; }
+    .cart-item { display:flex; justify-content:space-between; align-items:center; padding:10px 0; border-bottom:1px solid var(--border); font-size:.9rem; }
+    label { display:block; margin-top:10px; font-size:.8rem; color:var(--muted); }
+    .modal input, .modal select { width:100%; margin-top:4px; background:var(--bg); color:var(--text); border:1px solid var(--border); border-radius:10px; padding:9px 11px; font:inherit; }
+    .btn-wa { width:100%; margin-top:16px; background:var(--green); color:#052e16; border:0; border-radius:12px; padding:13px; font-size:1rem; font-weight:800; cursor:pointer; }
+    .btn-close { background:var(--card2); color:var(--text); border:1px solid var(--border); border-radius:8px; padding:6px 10px; cursor:pointer; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="head-in">
+      <div class="brand">
+        <div class="logo">🍔</div>
+        <div>
+          <h1>La Brasa Urbana</h1>
+          <p>Domicilios rápidos · Abierto hoy 11:00 AM – 10:30 PM</p>
+        </div>
+      </div>
+      <div class="search">
+        <input id="q" type="search" placeholder="Buscar hamburguesas, combos, bebidas..." />
+      </div>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <div class="cats" id="cats"></div>
+    <div class="grid" id="grid"></div>
+  </main>
+
+  <div class="bar hidden" id="cart-bar">
+    <span id="bar-count">0 productos</span>
+    <span>Ver pedido → <strong id="bar-total">$0</strong></span>
+  </div>
+
+  <div class="modal-bg" id="modal-bg">
+    <div class="modal">
+      <div class="row">
+        <h2 style="margin:0;font-size:1.15rem">🛒 Tu Pedido</h2>
+        <button class="btn-close" id="btn-close">Cerrar ✕</button>
+      </div>
+      <div id="cart-items" style="margin-top:12px"></div>
+      <div class="row" style="margin-top:14px;font-size:1.08rem">
+        <strong>Total a pagar:</strong>
+        <strong id="modal-total" style="color:#fdba74">$0</strong>
+      </div>
+      <label>Tu nombre
+        <input id="c-name" type="text" placeholder="Ej: Laura Gómez" />
+      </label>
+      <label>Dirección de entrega (o escribe "Recoger en local")
+        <input id="c-addr" type="text" placeholder="Ej: Calle 45 # 12-30, Apto 302" />
+      </label>
+      <label>Método de pago
+        <select id="c-pay">
+          <option>Nequi</option>
+          <option>Daviplata</option>
+          <option>Efectivo contra entrega</option>
+          <option>Transferencia Bancolombia</option>
+          <option>Datáfono / Tarjeta</option>
+        </select>
+      </label>
+      <label>Notas (sin cebolla, salsa aparte, etc.)
+        <input id="c-notes" type="text" placeholder="Opcional" />
+      </label>
+      <button class="btn-wa" id="btn-send">💬 Enviar Pedido por WhatsApp</button>
+    </div>
+  </div>
+
+  <script>
+    const WHATSAPP_NEGOCIO = "573001234567";
+    const MENU = [
+      { id:1, cat:"Hamburguesas", emoji:"🍔", name:"Brasa Clásica", desc:"150g carne artesanal, queso cheddar, tocineta ahumada y salsa de la casa.", price:22000 },
+      { id:2, cat:"Hamburguesas", emoji:"🔥", name:"Doble Smash BBQ", desc:"Doble carne 100g, doble cheddar, aros de cebolla crujientes y BBQ.", price:28000 },
+      { id:3, cat:"Hamburguesas", emoji:"🥑", name:"Crispy Pollo Aguacate", desc:"Pechuga apanada crocante, guacamole fresco y alioli de ajo.", price:24000 },
+      { id:4, cat:"Combos", emoji:"🍟", name:"Combo Brasa Personal", desc:"Brasa Clásica + papas rústicas + gaseosa 400ml.", price:29000 },
+      { id:5, cat:"Combos", emoji:"🎉", name:"Combo Pareja x2", desc:"2 Brasa Clásicas + papas grandes con queso + 2 bebidas.", price:54000 },
+      { id:6, cat:"Acompañantes", emoji:"🧀", name:"Papas Cheddar & Bacon", desc:"Papas a la francesa bañadas en queso fundido y tocineta.", price:15000 },
+      { id:7, cat:"Acompañantes", emoji:"🍗", name:"Alitas BBQ x6", desc:"6 alitas jugosas bañadas en salsa BBQ o miel mostaza.", price:21000 },
+      { id:8, cat:"Bebidas", emoji:"🥤", name:"Limonada de Coco", desc:"Refrescante limonada natural cremosa 16oz.", price:9500 },
+      { id:9, cat:"Bebidas", emoji:"🍹", name:"Soda Frutos Rojos", desc:"Soda italiana artesanal con frutos rojos y hierbabuena.", price:10500 }
+    ];
+
+    let activeCat = "Todos";
+    const cart = new Map();
+    const fmt = (n) => new Intl.NumberFormat("es-CO",{style:"currency",currency:"COP",maximumFractionDigits:0}).format(n);
+
+    function renderCats() {
+      const cats = ["Todos", ...new Set(MENU.map(m => m.cat))];
+      document.getElementById("cats").innerHTML = cats.map(c =>
+        `<button class="cat ${c===activeCat?'active':''}" onclick="setCat('${c}')">${c}</button>`
+      ).join("");
+    }
+
+    window.setCat = (c) => { activeCat = c; renderCats(); renderMenu(); };
+
+    function renderMenu() {
+      const q = document.getElementById("q").value.trim().toLowerCase();
+      const list = MENU.filter(m =>
+        (activeCat === "Todos" || m.cat === activeCat) &&
+        (!q || m.name.toLowerCase().includes(q) || m.desc.toLowerCase().includes(q))
+      );
+      document.getElementById("grid").innerHTML = list.map(m => {
+        const qty = cart.get(m.id) || 0;
+        const ctrl = qty > 0
+          ? `<div class="qty-ctrl"><button onclick="chg(${m.id},-1)">-</button><span>${qty}</span><button onclick="chg(${m.id},1)">+</button></div>`
+          : `<button class="btn-add" onclick="chg(${m.id},1)">+ Agregar</button>`;
+        return `<article class="prod">
+          <div><div class="emoji">${m.emoji}</div><h3 style="margin-top:10px">${m.name}</h3><p>${m.desc}</p></div>
+          <div class="prod-foot"><span class="price">${fmt(m.price)}</span>${ctrl}</div>
+        </article>`;
+      }).join("");
+    }
+
+    window.chg = (id, delta) => {
+      const next = (cart.get(id) || 0) + delta;
+      if (next <= 0) cart.delete(id); else cart.set(id, next);
+      renderMenu();
+      renderBar();
+    };
+
+    function getCartSummary() {
+      let count = 0, total = 0;
+      const lines = [];
+      for (const [id, qty] of cart.entries()) {
+        const p = MENU.find(m => m.id === id);
+        if (!p) continue;
+        count += qty; total += p.price * qty;
+        lines.push({ ...p, qty, sub: p.price * qty });
+      }
+      return { count, total, lines };
+    }
+
+    function renderBar() {
+      const { count, total } = getCartSummary();
+      const bar = document.getElementById("cart-bar");
+      bar.classList.toggle("hidden", count === 0);
+      document.getElementById("bar-count").textContent = `${count} ${count===1?'producto':'productos'}`;
+      document.getElementById("bar-total").textContent = fmt(total);
+    }
+
+    function openModal() {
+      const { total, lines } = getCartSummary();
+      document.getElementById("cart-items").innerHTML = lines.map(l =>
+        `<div class="cart-item"><div><strong>${l.qty}x ${l.name}</strong><div style="color:#9ca3af;font-size:.8rem">${fmt(l.price)} c/u</div></div><strong>${fmt(l.sub)}</strong></div>`
+      ).join("");
+      document.getElementById("modal-total").textContent = fmt(total);
+      document.getElementById("modal-bg").classList.add("open");
+    }
+
+    document.getElementById("cart-bar").onclick = openModal;
+    document.getElementById("btn-close").onclick = () => document.getElementById("modal-bg").classList.remove("open");
+    document.getElementById("q").oninput = renderMenu;
+    document.getElementById("btn-send").onclick = () => {
+      const { total, lines } = getCartSummary();
+      if (!lines.length) return;
+      const name = document.getElementById("c-name").value.trim() || "Cliente";
+      const addr = document.getElementById("c-addr").value.trim() || "Por confirmar";
+      const pay = document.getElementById("c-pay").value;
+      const notes = document.getElementById("c-notes").value.trim();
+      const detail = lines.map(l => `• ${l.qty}x ${l.name} — ${fmt(l.sub)}`).join("\n");
+      const text = `🍔 *NUEVO PEDIDO — LA BRASA URBANA*\n\n${detail}\n\n*Total:* ${fmt(total)}\n👤 *Cliente:* ${name}\n📍 *Entrega:* ${addr}\n💳 *Pago:* ${pay}${notes ? `\n📝 *Notas:* ${notes}` : ""}`;
+      window.open(`https://wa.me/${WHATSAPP_NEGOCIO}?text=${encodeURIComponent(text)}`, "_blank");
+    };
+
+    renderCats();
+    renderMenu();
+  </script>
+</body>
+</html>
