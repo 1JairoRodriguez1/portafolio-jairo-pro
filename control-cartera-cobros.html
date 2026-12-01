@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CobraFácil | Control de Cartera, Fiados y Cobros por WhatsApp</title>
+  <style>
+    :root { --bg:#090f1d; --card:#121b30; --card2:#1a2744; --border:#27385f; --text:#f8fafc; --muted:#94a3b8; --accent:#38bdf8; --green:#22c55e; --red:#ef4444; }
+    * { box-sizing:border-box; }
+    body { margin:0; font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif; background:var(--bg); color:var(--text); }
+    header { background:var(--card); border-bottom:1px solid var(--border); padding:14px 20px; display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:10px; }
+    header h1 { margin:0; font-size:1.15rem; }
+    .kpi { background:var(--card2); border:1px solid var(--border); border-radius:10px; padding:7px 12px; font-size:.84rem; }
+    .kpi strong { color:#fca5a5; margin-left:4px; }
+    .wrap { max-width:1180px; margin:0 auto; padding:18px; display:grid; grid-template-columns:360px 1fr; gap:18px; align-items:start; }
+    .card { background:var(--card); border:1px solid var(--border); border-radius:14px; padding:16px; }
+    h2 { margin:0 0 12px; font-size:1rem; color:var(--accent); }
+    label { display:block; margin-top:10px; font-size:.8rem; color:var(--muted); }
+    input { width:100%; margin-top:4px; background:var(--bg); color:var(--text); border:1px solid var(--border); border-radius:9px; padding:8px 10px; font:inherit; }
+    .btn { border:0; border-radius:9px; padding:8px 12px; font-weight:700; cursor:pointer; font-size:.82rem; }
+    .btn-primary { background:var(--accent); color:#082f49; width:100%; margin-top:14px; padding:11px; }
+    .btn-wa { background:var(--green); color:#052e16; }
+    .btn-sec { background:var(--card2); color:var(--text); border:1px solid var(--border); }
+    .debt { background:var(--card2); border:1px solid var(--border); border-radius:12px; padding:14px; margin-bottom:10px; }
+    .row { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:8px; }
+    .saldo { font-size:1.1rem; font-weight:800; color:#fca5a5; }
+    .saldo.ok { color:#86efac; }
+    @media (max-width:860px) { .wrap { grid-template-columns:1fr; } }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>💰 CobraFácil — Control de Cartera y Cobros WhatsApp</h1>
+    <div class="kpi">Por cobrar total:<strong id="tot-cobrar">$0</strong></div>
+  </header>
+
+  <main class="wrap">
+    <section class="card">
+      <h2>➕ Registrar Cuenta por Cobrar</h2>
+      <form id="f">
+        <label>Nombre del cliente
+          <input id="c-nom" required placeholder="Ej: Ferretería La 14" />
+        </label>
+        <label>WhatsApp del cliente
+          <input id="c-tel" required placeholder="Ej: 573102479767" />
+        </label>
+        <label>Concepto
+          <input id="c-con" required placeholder="Ej: Factura #204 — Saldo pendiente" />
+        </label>
+        <label>Valor total (COP)
+          <input id="c-val" type="number" min="1000" required value="350000" />
+        </label>
+        <label>Fecha límite de pago
+          <input id="c-fec" type="date" required />
+        </label>
+        <button class="btn btn-primary" type="submit">Guardar en Cartera</button>
+      </form>
+    </section>
+
+    <section class="card">
+      <h2>📋 Clientes con Saldo</h2>
+      <div id="list"></div>
+    </section>
+  </main>
+
+  <script>
+    const KEY = "cobrafacil_v1";
+    const fmt = (n) => new Intl.NumberFormat("es-CO",{style:"currency",currency:"COP",maximumFractionDigits:0}).format(n);
+    const today = new Date().toISOString().slice(0,10);
+    document.getElementById("c-fec").value = today;
+
+    const DEMO = [
+      { id:1, nom:"Juan Morales", tel:"573102479767", con:"Saldo diseño página web", total:400000, abonado:200000, fec:today },
+      { id:2, nom:"Panadería San José", tel:"573102479767", con:"Mensualidad mantenimiento", total:150000, abonado:0, fec:today }
+    ];
+    let items = JSON.parse(localStorage.getItem(KEY) || "null") || DEMO;
+    const save = () => localStorage.setItem(KEY, JSON.stringify(items));
+
+    function render() {
+      const pend = items.reduce((a,x) => a + Math.max(0, x.total - x.abonado), 0);
+      document.getElementById("tot-cobrar").textContent = fmt(pend);
+      document.getElementById("list").innerHTML = items.map(x => {
+        const saldo = Math.max(0, x.total - x.abonado);
+        return `<div class="debt">
+          <div class="row">
+            <div><strong>${x.nom}</strong> <span style="color:#94a3b8;font-size:.8rem">(${x.tel})</span></div>
+            <div class="saldo ${saldo===0?'ok':''}">${saldo===0 ? '✅ Pagado' : fmt(saldo)}</div>
+          </div>
+          <div style="font-size:.82rem;color:#94a3b8;margin:6px 0 10px">
+            📝 ${x.con} · Total: ${fmt(x.total)} · Abonado: ${fmt(x.abonado)} · Vence: ${x.fec}
+          </div>
+          <div class="row">
+            <div style="display:flex;gap:6px">
+              <button class="btn btn-sec" onclick="abonar(${x.id})">💵 Registrar Abono</button>
+              <button class="btn btn-wa" onclick="cobrar(${x.id})">💬 Recordatorio WhatsApp</button>
+            </div>
+            <button class="btn btn-sec" onclick="delItem(${x.id})">🗑️</button>
+          </div>
+        </div>`;
+      }).join("");
+    }
+
+    window.abonar = (id) => {
+      const x = items.find(i => i.id === id);
+      if (!x) return;
+      const val = Number(prompt(`¿Cuánto abonó ${x.nom}? (Saldo actual: ${x.total - x.abonado})`));
+      if (val > 0) { x.abonado = Math.min(x.total, x.abonado + val); save(); render(); }
+    };
+    window.delItem = (id) => { items = items.filter(i => i.id !== id); save(); render(); };
+    window.cobrar = (id) => {
+      const x = items.find(i => i.id === id);
+      if (!x) return;
+      const saldo = Math.max(0, x.total - x.abonado);
+      const msg = `Hola ${x.nom} 👋\nTe compartimos un recordatorio amable sobre tu cuenta pendiente:\n\n📝 *Concepto:* ${x.con}\n💰 *Saldo pendiente:* ${fmt(saldo)}\n📅 *Fecha límite:* ${x.fec}\n\nSi ya realizaste el pago, por favor envíanos el comprobante. ¡Muchas gracias!`;
+      window.open(`https://wa.me/${x.tel.replace(/\D/g,'')}?text=${encodeURIComponent(msg)}`, "_blank");
+    };
+
+    document.getElementById("f").onsubmit = (e) => {
+      e.preventDefault();
+      items.unshift({
+        id: Date.now(),
+        nom: document.getElementById("c-nom").value.trim(),
+        tel: document.getElementById("c-tel").value.trim(),
+        con: document.getElementById("c-con").value.trim(),
+        total: Number(document.getElementById("c-val").value),
+        abonado: 0,
+        fec: document.getElementById("c-fec").value
+      });
+      e.target.reset();
+      document.getElementById("c-fec").value = today;
+      save(); render();
+    };
+    render();
+  </script>
+</body>
+</html>

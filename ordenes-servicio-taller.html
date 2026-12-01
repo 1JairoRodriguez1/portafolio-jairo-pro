@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TallerPro | Órdenes de Servicio y Reparaciones</title>
+  <style>
+    :root { --bg:#0b1120; --card:#131c31; --card2:#1b2640; --border:#273556; --text:#f8fafc; --muted:#94a3b8; --accent:#38bdf8; --green:#22c55e; --warn:#f59e0b; }
+    * { box-sizing:border-box; }
+    body { margin:0; font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif; background:var(--bg); color:var(--text); }
+    header { background:var(--card); border-bottom:1px solid var(--border); padding:14px 20px; display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:10px; }
+    header h1 { margin:0; font-size:1.15rem; }
+    .wrap { max-width:1240px; margin:0 auto; padding:18px; display:grid; grid-template-columns:380px 1fr; gap:18px; align-items:start; }
+    .card { background:var(--card); border:1px solid var(--border); border-radius:14px; padding:16px; }
+    h2 { margin:0 0 12px; font-size:1rem; color:var(--accent); }
+    label { display:block; margin-top:10px; font-size:.8rem; color:var(--muted); }
+    input, select, textarea { width:100%; margin-top:4px; background:var(--bg); color:var(--text); border:1px solid var(--border); border-radius:9px; padding:8px 10px; font:inherit; font-size:.88rem; }
+    .btn { border:0; border-radius:9px; padding:9px 13px; font-weight:700; cursor:pointer; font-size:.84rem; }
+    .btn-primary { background:var(--accent); color:#082f49; width:100%; margin-top:14px; padding:11px; }
+    .btn-wa { background:var(--green); color:#052e16; }
+    .btn-sec { background:var(--card2); color:var(--text); border:1px solid var(--border); }
+    .orders { display:grid; gap:12px; }
+    .order { background:var(--card2); border:1px solid var(--border); border-radius:12px; padding:14px; }
+    .row { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:8px; }
+    .badge { padding:4px 10px; border-radius:999px; font-size:.75rem; font-weight:700; }
+    .st-Recibido { background:rgba(56,189,248,.18); color:#7dd3fc; }
+    .st-Reparacion { background:rgba(245,158,11,.2); color:#fcd34d; }
+    .st-Listo { background:rgba(34,197,94,.2); color:#86efac; }
+    .st-Entregado { background:rgba(148,163,184,.2); color:#cbd5e1; }
+    .meta { font-size:.83rem; color:var(--muted); margin:6px 0 10px; line-height:1.5; }
+    @media (max-width:860px) { .wrap { grid-template-columns:1fr; } }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>🔧 TallerPro — Órdenes de Servicio y Reparaciones</h1>
+    <div id="stats" style="font-size:.85rem;color:#94a3b8">0 órdenes activas</div>
+  </header>
+
+  <main class="wrap">
+    <section class="card">
+      <h2>➕ Nueva Orden de Ingreso</h2>
+      <form id="f">
+        <label>Cliente
+          <input id="cli" required placeholder="Ej: Andrés Pardo" />
+        </label>
+        <label>WhatsApp del cliente
+          <input id="tel" required placeholder="Ej: 573102479767" />
+        </label>
+        <label>Equipo / Vehículo
+          <input id="eq" required placeholder="Ej: iPhone 13 / Portátil Lenovo / Moto FZ" />
+        </label>
+        <label>Falla reportada
+          <textarea id="falla" rows="2" required placeholder="Ej: Pantalla rota y no carga"></textarea>
+        </label>
+        <label>Valor estimado (COP)
+          <input id="val" type="number" min="0" value="120000" required />
+        </label>
+        <button class="btn btn-primary" type="submit">Guardar Orden de Servicio</button>
+      </form>
+    </section>
+
+    <section class="card">
+      <div class="row" style="margin-bottom:12px">
+        <h2 style="margin:0">📋 Órdenes Registradas</h2>
+        <select id="filtro" style="width:auto">
+          <option value="Todos">Todos los estados</option>
+          <option value="Recibido">Recibido</option>
+          <option value="Reparacion">En reparación</option>
+          <option value="Listo">Listo para entrega</option>
+          <option value="Entregado">Entregado</option>
+        </select>
+      </div>
+      <div class="orders" id="orders"></div>
+    </section>
+  </main>
+
+  <script>
+    const KEY = "tallerpro_ordenes_v1";
+    const fmt = (n) => new Intl.NumberFormat("es-CO",{style:"currency",currency:"COP",maximumFractionDigits:0}).format(n);
+    const LABELS = { Recibido:"Recibido", Reparacion:"En reparación", Listo:"Listo para entrega", Entregado:"Entregado" };
+    const DEMO = [
+      { id:"ORD-101", cli:"Carlos Ruiz", tel:"573102479767", eq:"Portátil HP Pavilion", falla:"Cambio de disco SSD + mantenimiento", val:180000, st:"Listo", fecha:"Hoy" },
+      { id:"ORD-102", cli:"Diana Torres", tel:"573102479767", eq:"Samsung Galaxy A54", falla:"Cambio de pantalla original", val:260000, st:"Reparacion", fecha:"Hoy" }
+    ];
+    let orders = JSON.parse(localStorage.getItem(KEY) || "null") || DEMO;
+    const save = () => localStorage.setItem(KEY, JSON.stringify(orders));
+
+    function render() {
+      const f = document.getElementById("filtro").value;
+      const list = orders.filter(o => f === "Todos" || o.st === f);
+      document.getElementById("stats").textContent = `${orders.filter(o => o.st !== "Entregado").length} órdenes activas · ${orders.length} totales`;
+      document.getElementById("orders").innerHTML = list.map((o, idx) => `
+        <div class="order">
+          <div class="row">
+            <strong>${o.id} — ${o.eq}</strong>
+            <span class="badge st-${o.st}">${LABELS[o.st]}</span>
+          </div>
+          <div class="meta">
+            👤 <strong>${o.cli}</strong> (${o.tel}) · 💰 <strong>${fmt(o.val)}</strong><br/>
+            🛠️ ${o.falla}
+          </div>
+          <div class="row">
+            <select style="width:auto" onchange="setSt('${o.id}', this.value)">
+              ${Object.entries(LABELS).map(([k,v]) => `<option value="${k}" ${o.st===k?'selected':''}>${v}</option>`).join("")}
+            </select>
+            <div style="display:flex;gap:6px">
+              <button class="btn btn-wa" onclick="notify('${o.id}')">💬 Avisar por WhatsApp</button>
+              <button class="btn btn-sec" onclick="delOrd('${o.id}')">🗑️</button>
+            </div>
+          </div>
+        </div>
+      `).join("") || `<p style="color:#94a3b8">No hay órdenes en este estado.</p>`;
+    }
+
+    window.setSt = (id, st) => {
+      const o = orders.find(x => x.id === id);
+      if (o) { o.st = st; save(); render(); }
+    };
+    window.delOrd = (id) => { orders = orders.filter(x => x.id !== id); save(); render(); };
+    window.notify = (id) => {
+      const o = orders.find(x => x.id === id);
+      if (!o) return;
+      const msg = `🔧 *ACTUALIZACIÓN DE TU ORDEN ${o.id}*\n\nHola ${o.cli}, tu equipo *${o.eq}* se encuentra en estado: *${LABELS[o.st]}*.\n🛠️ Trabajo: ${o.falla}\n💰 Valor: ${fmt(o.val)}\n\n¡Gracias por confiar en nuestro taller!`;
+      window.open(`https://wa.me/${o.tel.replace(/\D/g,'')}?text=${encodeURIComponent(msg)}`, "_blank");
+    };
+
+    document.getElementById("f").onsubmit = (e) => {
+      e.preventDefault();
+      orders.unshift({
+        id: `ORD-${100 + orders.length + 1}`,
+        cli: document.getElementById("cli").value.trim(),
+        tel: document.getElementById("tel").value.trim(),
+        eq: document.getElementById("eq").value.trim(),
+        falla: document.getElementById("falla").value.trim(),
+        val: Number(document.getElementById("val").value) || 0,
+        st: "Recibido",
+        fecha: new Date().toLocaleDateString("es-CO")
+      });
+      e.target.reset();
+      save(); render();
+    };
+    document.getElementById("filtro").onchange = render;
+    render();
+  </script>
+</body>
+</html>

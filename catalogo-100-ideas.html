@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Fábrica de 100 Ideas de Software Vendibles | Jairo Rodríguez</title>
+  <style>
+    :root { --bg:#070b14; --card:#10182b; --card2:#17223b; --border:#253559; --text:#f8fafc; --muted:#94a3b8; --accent:#38bdf8; --green:#22c55e; }
+    * { box-sizing:border-box; }
+    body { margin:0; font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif; background:var(--bg); color:var(--text); }
+    header { position:sticky; top:0; z-index:20; background:rgba(7,11,20,.93); backdrop-filter:blur(10px); border-bottom:1px solid var(--border); padding:14px 18px; }
+    .head-in { max-width:1200px; margin:0 auto; display:flex; flex-wrap:wrap; gap:12px; align-items:center; justify-content:space-between; }
+    h1 { margin:0; font-size:1.2rem; }
+    .search { flex:1; min-width:220px; max-width:380px; }
+    .search input { width:100%; background:var(--card); color:var(--text); border:1px solid var(--border); border-radius:999px; padding:9px 14px; font:inherit; font-size:.88rem; }
+    .wrap { max-width:1200px; margin:0 auto; padding:18px 18px 60px; }
+    .cats { display:flex; gap:8px; flex-wrap:wrap; margin-bottom:16px; }
+    .cat { background:var(--card); color:var(--text); border:1px solid var(--border); border-radius:999px; padding:7px 13px; font-size:.8rem; font-weight:600; cursor:pointer; }
+    .cat.active { background:var(--accent); color:#082f49; border-color:var(--accent); }
+    .grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(310px,1fr)); gap:13px; }
+    .idea { background:var(--card); border:1px solid var(--border); border-radius:14px; padding:15px; display:flex; flex-direction:column; justify-content:space-between; gap:10px; }
+    .top { display:flex; justify-content:space-between; gap:8px; align-items:center; font-size:.74rem; color:var(--muted); }
+    .num { color:var(--accent); font-weight:800; }
+    .idea h3 { margin:4px 0 4px; font-size:.98rem; }
+    .idea p { margin:0; font-size:.82rem; color:var(--muted); line-height:1.45; }
+    .price { font-size:.8rem; color:#86efac; font-weight:700; }
+    .actions { display:flex; gap:7px; flex-wrap:wrap; }
+    .btn { border:0; border-radius:9px; padding:8px 11px; font-size:.78rem; font-weight:700; cursor:pointer; text-decoration:none; }
+    .btn-bot { background:var(--accent); color:#082f49; flex:1; }
+    .btn-demo { background:var(--card2); color:var(--text); border:1px solid var(--border); }
+    .back { color:var(--accent); text-decoration:none; font-size:.85rem; font-weight:700; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="head-in">
+      <div>
+        <a class="back" href="./index.html">← Volver al Portafolio</a>
+        <h1>🏭 Fábrica de 100 Ideas de Software Vendibles</h1>
+      </div>
+      <div class="search">
+        <input id="q" type="search" placeholder="Buscar por negocio (ej: restaurante, taller, clínica, gym)..." />
+      </div>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <div class="cats" id="cats"></div>
+    <p id="count" style="color:#94a3b8;font-size:.85rem;margin:0 0 14px"></p>
+    <div class="grid" id="grid"></div>
+  </main>
+
+  <script>
+    const DATA = [
+      // 1. Comida y Restaurantes (1-10)
+      ["Comida","Menú Digital QR con Pedidos a WhatsApp","Restaurantes y comidas rápidas","$120–$220 + $25/mes","./menu-pedidos-whatsapp.html"],
+      ["Comida","Sistema de Reservas de Mesas por WhatsApp","Restaurantes y bares","$140–$250 + $25/mes","./agenda-citas-pro.html"],
+      ["Comida","Catálogo de Panadería con Pedidos Programados","Panaderías y reposterías","$120–$200 + $20/mes","./menu-pedidos-whatsapp.html"],
+      ["Comida","Cotizador de Tortas Personalizadas por Porciones","Pastelerías artesanales","$150–$280 + $25/mes","https://1jairorodriguez1.github.io/cotizador-pyme-pro/"],
+      ["Comida","App Web de Almuerzos Ejecutivos Diarios","Restaurantes de menú del día","$110–$190 + $25/mes","./menu-pedidos-whatsapp.html"],
+      ["Comida","Carta de Licores y Coctelería con Domicilio","Licoreras 24h y bares","$130–$240 + $25/mes","./menu-pedidos-whatsapp.html"],
+      ["Comida","Sistema de Combos y Promociones Flash","Pizzerías y hamburgueserías","$130–$220 + $25/mes","./menu-pedidos-whatsapp.html"],
+      ["Comida","Cotizador de Catering para Eventos Corporativos","Empresas de catering","$180–$350 + $30/mes","https://1jairorodriguez1.github.io/cotizador-pyme-pro/"],
+      ["Comida","Tarjeta de Fidelidad Digital (Sellos de Café)","Cafeterías de especialidad","$140–$240 + $25/mes","./tarjeta-digital-qr.html"],
+      ["Comida","Control de Caja e Insumos para Dark Kitchen","Cocinas ocultas","$200–$380 + $35/mes","./pos-inventario-pyme.html"],
+      // 2. Salud y Clínicas (11-20)
+      ["Salud","Agenda Online para Consultorio Odontológico","Odontólogos y clínicas dentales","$180–$350 + $30/mes","./agenda-citas-pro.html"],
+      ["Salud","Reserva de Citas y Vacunas Veterinarias","Clínicas veterinarias","$170–$320 + $30/mes","./agenda-citas-pro.html"],
+      ["Salud","Portal de Citas para Psicólogos y Terapeutas","Consultorios de psicología","$150–$280 + $25/mes","./agenda-citas-pro.html"],
+      ["Salud","Catálogo de Medicamentos con Domicilio WhatsApp","Droguerías de barrio","$160–$300 + $30/mes","./menu-pedidos-whatsapp.html"],
+      ["Salud","Agenda de Exámenes de Laboratorio a Domicilio","Laboratorios clínicos","$200–$380 + $35/mes","./agenda-citas-pro.html"],
+      ["Salud","Catálogo de Monturas y Cita de Optometría","Ópticas","$170–$300 + $25/mes","./agenda-citas-pro.html"],
+      ["Salud","Control de Sesiones y Paquetes de Fisioterapia","Centros de fisioterapia","$180–$340 + $30/mes","./agenda-citas-pro.html"],
+      ["Salud","Cotizador de Tratamientos Estéticos y Ortodoncia","Clínicas estéticas","$180–$320 + $30/mes","https://1jairorodriguez1.github.io/cotizador-pyme-pro/"],
+      ["Salud","Tarjeta Digital Médica con WhatsApp y Ubicación","Médicos especialistas","$50–$120 + $15/mes","./tarjeta-digital-qr.html"],
+      ["Salud","Control de Inventario de Insumos Médicos","Consultorios y droguerías","$200–$380 + $35/mes","./pos-inventario-pyme.html"],
+      // 3. Belleza y Bienestar (21-30)
+      ["Belleza","Reserva de Turnos por Barbero","Barberías modernas","$140–$260 + $25/mes","./agenda-citas-pro.html"],
+      ["Belleza","Agenda de Uñas, Pestañas y Cejas","Salones de belleza y nail bars","$140–$260 + $25/mes","./agenda-citas-pro.html"],
+      ["Belleza","Catálogo de Cosméticos con Carrito WhatsApp","Tiendas de maquillaje","$130–$240 + $25/mes","./menu-pedidos-whatsapp.html"],
+      ["Belleza","Reserva de Masajes y Circuitos de Spa","Spas y centros de bienestar","$160–$300 + $25/mes","./agenda-citas-pro.html"],
+      ["Belleza","Control de Mensualidades y Cobros de Gimnasio","Gimnasios y box de CrossFit","$200–$380 + $35/mes","./control-cartera-cobros.html"],
+      ["Belleza","Agenda de Baño y Peluquería Canina","Pet shops y groomers","$140–$250 + $25/mes","./agenda-citas-pro.html"],
+      ["Belleza","Landing de Planes de Entrenamiento Personal","Entrenadores personales","$120–$220 + $20/mes","https://1jairorodriguez1.github.io/web-empresa-demo/"],
+      ["Belleza","Tarjeta Digital con Portafolio Antes/Después","Estilistas y maquilladores","$60–$120 + $15/mes","./tarjeta-digital-qr.html"],
+      ["Belleza","MiniPOS de Productos Capilares y Servicios","Peluquerías","$180–$320 + $30/mes","./pos-inventario-pyme.html"],
+      ["Belleza","Sistema de Bonos de Regalo Digitales","Spas y salones","$140–$250 + $20/mes","https://1jairorodriguez1.github.io/cotizador-pyme-pro/"],
+      // 4. Comercio y Tiendas (31-40)
+      ["Comercio","Tienda de Ropa con Tallas y Pedidos WhatsApp","Boutiques y tiendas de ropa","$150–$280 + $25/mes","./menu-pedidos-whatsapp.html"],
+      ["Comercio","Catálogo de Ferretería con Cotizador PDF","Ferreterías y depósitos","$200–$400 + $35/mes","https://1jairorodriguez1.github.io/cotizador-pyme-pro/"],
+      ["Comercio","MiniPOS con Caja Rápida y Reporte Excel","Minimercados y tiendas","$200–$380 + $35/mes","./pos-inventario-pyme.html"],
+      ["Comercio","Catálogo de Repuestos de Motos y Carros","Almacenes de repuestos","$180–$350 + $30/mes","./menu-pedidos-whatsapp.html"],
+      ["Comercio","Tienda de Floristería con Mensajes de Tarjeta","Floristerías","$150–$270 + $25/mes","./menu-pedidos-whatsapp.html"],
+      ["Comercio","Catálogo de Tecnología y Celulares","Tiendas de celulares","$160–$300 + $25/mes","./menu-pedidos-whatsapp.html"],
+      ["Comercio","Control de Fiados y Abonos para Tiendas","Tiendas de barrio y distribuidoras","$150–$280 + $25/mes","./control-cartera-cobros.html"],
+      ["Comercio","Catálogo Mayorista con Descuentos por Volumen","Distribuidoras mayoristas","$220–$420 + $35/mes","https://1jairorodriguez1.github.io/cotizador-pyme-pro/"],
+      ["Comercio","Catálogo de Muebles a Medida con Cotizador","Mueblerías y carpinterías","$180–$340 + $30/mes","https://1jairorodriguez1.github.io/cotizador-pyme-pro/"],
+      ["Comercio","Inventario de Papelería y Fotocopiadora","Papelerías","$170–$300 + $25/mes","./pos-inventario-pyme.html"],
+      // 5. Talleres y Servicios Técnicos (41-50)
+      ["Talleres","Sistema de Órdenes para Taller de Celulares","Servicio técnico de celulares","$200–$380 + $30/mes","./ordenes-servicio-taller.html"],
+      ["Talleres","Control de Reparaciones para Taller de PC","Técnicos de computadores","$200–$380 + $30/mes","./ordenes-servicio-taller.html"],
+      ["Talleres","Órdenes de Servicio para Taller de Motos","Talleres de motocicletas","$220–$400 + $35/mes","./ordenes-servicio-taller.html"],
+      ["Talleres","Gestión de Taller Automotriz + Aviso WhatsApp","Talleres mecánicos","$250–$450 + $40/mes","./ordenes-servicio-taller.html"],
+      ["Talleres","Cotizador de Instalación de Cámaras CCTV","Empresas de seguridad electrónica","$200–$380 + $30/mes","https://1jairorodriguez1.github.io/cotizador-pyme-pro/"],
+      ["Talleres","Agenda de Mantenimiento de Aires Acondicionados","Técnicos de refrigeración","$170–$320 + $25/mes","./agenda-citas-pro.html"],
+      ["Talleres","Órdenes de Reparación de Electrodomésticos","Centros de servicio técnico","$200–$360 + $30/mes","./ordenes-servicio-taller.html"],
+      ["Talleres","Control de Lavadero de Autos con Aviso 'Listo'","Autolavados","$160–$300 + $25/mes","./ordenes-servicio-taller.html"],
+      ["Talleres","Cotizador de Servicios de Electricidad y Plomería","Contratistas independientes","$140–$260 + $20/mes","https://1jairorodriguez1.github.io/cotizador-pyme-pro/"],
+      ["Talleres","Control de Garantías y Equipos Entregados","Distribuidores de tecnología","$200–$380 + $30/mes","./ordenes-servicio-taller.html"],
+      // 6. Inmobiliaria y Construcción (51-60)
+      ["Inmobiliaria","Portal de Propiedades en Venta y Arriendo","Inmobiliarias locales","$280–$550 + $45/mes","./portal-inmobiliario.html"],
+      ["Inmobiliaria","Calculadora Hipotecaria con Captura de Leads","Agentes inmobiliarios","$160–$300 + $25/mes","./portal-inmobiliario.html"],
+      ["Inmobiliaria","Control de Cobro de Arriendos Mensuales","Administradores de propiedades","$220–$420 + $35/mes","./control-cartera-cobros.html"],
+      ["Inmobiliaria","Cotizador de Remodelaciones por m²","Arquitectos y maestros de obra","$200–$380 + $30/mes","https://1jairorodriguez1.github.io/cotizador-pyme-pro/"],
+      ["Inmobiliaria","Landing de Proyecto de Vivienda Nueva","Constructoras","$250–$500 + $40/mes","https://1jairorodriguez1.github.io/web-empresa-demo/"],
+      ["Inmobiliaria","Tarjeta Digital con Catálogo de Propiedades","Asesores inmobiliarios","$80–$160 + $20/mes","./tarjeta-digital-qr.html"],
+      ["Inmobiliaria","Cotizador de Vidrios, Aluminio y Ventanería","Vidrierías y ornamentación","$190–$350 + $30/mes","https://1jairorodriguez1.github.io/cotizador-pyme-pro/"],
+      ["Inmobiliaria","Agenda de Visitas a Inmuebles por WhatsApp","Inmobiliarias","$160–$300 + $25/mes","./agenda-citas-pro.html"],
+      ["Inmobiliaria","Control de Cuotas de Administración PH","Conjuntos residenciales","$220–$420 + $35/mes","./control-cartera-cobros.html"],
+      ["Inmobiliaria","Catálogo de Alquiler de Maquinaria Amarilla","Empresas de alquiler de equipos","$220–$400 + $35/mes","./portal-inmobiliario.html"],
+      // 7. Educación y Academias (61-70)
+      ["Educación","Control de Pensiones y Cobros Escolares","Colegios y jardines infantiles","$220–$420 + $40/mes","./control-cartera-cobros.html"],
+      ["Educación","Landing e Inscripción de Cursos Cortos","Academias de inglés y música","$150–$280 + $25/mes","https://1jairorodriguez1.github.io/web-empresa-demo/"],
+      ["Educación","Agenda de Clases Particulares Online","Profesores y tutores","$130–$240 + $20/mes","./agenda-citas-pro.html"],
+      ["Educación","Control de Mensualidades de Escuelas Deportivas","Escuelas de fútbol y artes marciales","$180–$340 + $30/mes","./control-cartera-cobros.html"],
+      ["Educación","Agenda de Clases de Conducción","Escuelas de manejo","$190–$360 + $30/mes","./agenda-citas-pro.html"],
+      ["Educación","Catálogo de Cursos Grabados con Pago WhatsApp","Creadores y mentores","$150–$280 + $25/mes","./menu-pedidos-whatsapp.html"],
+      ["Educación","Cotizador de Capacitaciones Empresariales","Consultores y conferencistas","$160–$300 + $25/mes","https://1jairorodriguez1.github.io/cotizador-pyme-pro/"],
+      ["Educación","Tarjeta Digital para Docentes y Coaches","Mentores independientes","$50–$110 + $15/mes","./tarjeta-digital-qr.html"],
+      ["Educación","Portal de Preinscripción para Talleres de Verano","Centros culturales","$150–$280 + $25/mes","./agenda-citas-pro.html"],
+      ["Educación","Control de Venta de Uniformes y Libros","Instituciones educativas","$180–$320 + $30/mes","./pos-inventario-pyme.html"],
+      // 8. Eventos, Turismo y Entretenimiento (71-80)
+      ["Eventos","Catálogo de Alquiler de Fincas y Cabañas","Turismo y fincas de recreo","$200–$380 + $35/mes","./portal-inmobiliario.html"],
+      ["Eventos","Cotizador de Paquetes de Fotografía y Video","Fotógrafos y productoras","$160–$300 + $25/mes","https://1jairorodriguez1.github.io/cotizador-pyme-pro/"],
+      ["Eventos","Invitación Digital Interactiva con Confirmación","Bodas y quinceaños","$80–$180 pago único","./tarjeta-digital-qr.html"],
+      ["Eventos","Catálogo de Decoración y Alquiler de Sillas/Mesas","Empresas de eventos","$170–$320 + $25/mes","./menu-pedidos-whatsapp.html"],
+      ["Eventos","Reserva de Canchas Sintéticas por Horas","Canchas deportivas","$180–$350 + $30/mes","./agenda-citas-pro.html"],
+      ["Eventos","Landing de Tours y Planes Turísticos Locales","Agencias de viajes","$200–$380 + $30/mes","./portal-inmobiliario.html"],
+      ["Eventos","Cotizador de Sonido, Luces y DJ para Fiestas","DJs y alquiler de sonido","$150–$280 + $25/mes","https://1jairorodriguez1.github.io/cotizador-pyme-pro/"],
+      ["Eventos","Reserva de Habitaciones para Hoteles Pequeños","Hoteles boutique y hostales","$220–$420 + $35/mes","./agenda-citas-pro.html"],
+      ["Eventos","Venta de Boletas y Mesas VIP por WhatsApp","Discotecas y promotores","$160–$300 + $25/mes","./menu-pedidos-whatsapp.html"],
+      ["Eventos","Control de Abonos para Excursiones y Viajes","Organizadores de viajes","$180–$320 + $30/mes","./control-cartera-cobros.html"],
+      // 9. Finanzas, Legal y Pymes (81-90)
+      ["Pymes","Generador de Cotizaciones PDF con Logo","Cualquier pyme o profesional","$150–$300 + $25/mes","https://1jairorodriguez1.github.io/cotizador-pyme-pro/"],
+      ["Pymes","Control de Cartera y Cobros Automáticos WhatsApp","Pymes y prestadores de servicios","$180–$350 + $30/mes","./control-cartera-cobros.html"],
+      ["Pymes","Web Profesional + Agenda para Abogados","Firmas de abogados","$200–$380 + $30/mes","./agenda-citas-pro.html"],
+      ["Pymes","Web de Servicios Contables y Tributarios","Contadores públicos","$180–$340 + $30/mes","https://1jairorodriguez1.github.io/web-empresa-demo/"],
+      ["Pymes","Cotizador de Pólizas de Seguros (SOAT/Vida)","Agentes de seguros","$180–$350 + $30/mes","https://1jairorodriguez1.github.io/cotizador-pyme-pro/"],
+      ["Pymes","Control de Caja Chica y Gastos Diarios","Negocios familiares","$160–$300 + $25/mes","./pos-inventario-pyme.html"],
+      ["Pymes","Tarjeta Ejecutiva Corporativa para Equipos","Equipos comerciales B2B","$180–$350 paquete","./tarjeta-digital-qr.html"],
+      ["Pymes","Cotizador de Publicidad Impresa y Avisos","Litografías y agencias","$170–$320 + $25/mes","https://1jairorodriguez1.github.io/cotizador-pyme-pro/"],
+      ["Pymes","Control de Entregas y Recaudo Contra Entrega","Emprendimientos e-commerce","$180–$340 + $30/mes","./control-cartera-cobros.html"],
+      ["Pymes","Landing Page de Agencia de Marketing / Software","Emprendedores digitales","$180–$350 + $30/mes","https://1jairorodriguez1.github.io/web-empresa-demo/"],
+      // 10. Automatización, Bots IA y Transporte (91-100)
+      ["IA & Logística","Bot de Atención y Ventas 24/7 en Telegram con IA","Empresas con alto flujo de chats","$250–$500 + $50/mes","https://1jairorodriguez1.github.io/web-empresa-demo/"],
+      ["IA & Logística","Agente IA Interno para Editar Webs desde Celular","Agencias y emprendedores","$250–$480 + $45/mes","https://1jairorodriguez1.github.io/web-empresa-demo/"],
+      ["IA & Logística","Reserva de Transporte Especial y Aeropuerto","Empresas de transporte privado","$180–$340 + $30/mes","./agenda-citas-pro.html"],
+      ["IA & Logística","Cotizador de Mudanzas y Acarreos por Distancia","Empresas de mudanzas","$170–$320 + $25/mes","https://1jairorodriguez1.github.io/cotizador-pyme-pro/"],
+      ["IA & Logística","Control de Mensajería y Envíos Urbanos","Empresas de domicilios","$200–$380 + $35/mes","./ordenes-servicio-taller.html"],
+      ["IA & Logística","Catálogo de Alquiler de Vehículos por Día","Rent a car locales","$220–$420 + $35/mes","./portal-inmobiliario.html"],
+      ["IA & Logística","Control de Mantenimiento de Flotas de Vehículos","Empresas de logística","$240–$450 + $40/mes","./ordenes-servicio-taller.html"],
+      ["IA & Logística","Control de Parqueadero por Horas y Mensualidad","Parqueaderos públicos","$200–$380 + $35/mes","./pos-inventario-pyme.html"],
+      ["IA & Logística","Bot IA Generador de Cotizaciones Rápidas","Vendedores en campo","$250–$450 + $45/mes","https://1jairorodriguez1.github.io/cotizador-pyme-pro/"],
+      ["IA & Logística","Portafolio Web Multi-Demo para Freelancers","Consultores y desarrolladores","$150–$300 + $25/mes","./index.html"]
+    ];
+
+    let activeCat = "Todas";
+    const cats = ["Todas", ...new Set(DATA.map(d => d[0]))];
+
+    function renderCats() {
+      document.getElementById("cats").innerHTML = cats.map(c =>
+        `<button class="cat ${c===activeCat?'active':''}" onclick="setCat('${c}')">${c}</button>`
+      ).join("");
+    }
+    window.setCat = (c) => { activeCat = c; renderCats(); render(); };
+
+    function render() {
+      const q = document.getElementById("q").value.trim().toLowerCase();
+      const filtered = DATA.map((d, i) => ({ num:i+1, cat:d[0], title:d[1], niche:d[2], price:d[3], demo:d[4] }))
+        .filter(x => (activeCat==="Todas" || x.cat===activeCat) && (!q || x.title.toLowerCase().includes(q) || x.niche.toLowerCase().includes(q) || x.cat.toLowerCase().includes(q)));
+
+      document.getElementById("count").textContent = `Mostrando ${filtered.length} de 100 ideas vendibles (toca "Copiar para Bot" y pégalo en @JairoRodriguezBot para construirla al instante).`;
+      document.getElementById("grid").innerHTML = filtered.map(x => {
+        const slug = x.title.normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"").slice(0,28);
+        const prompt = `Crea el proyecto ${slug} (${x.title} para ${x.niche}) con diseño moderno oscuro, 100% adaptable a celular, botones a WhatsApp 573102479767 y guarda versión en Git.`;
+        return `<article class="idea">
+          <div>
+            <div class="top"><span class="num">#${String(x.num).padStart(3,"0")} · ${x.cat}</span><span class="price">${x.price}</span></div>
+            <h3>${x.title}</h3>
+            <p>🎯 Cliente ideal: <strong>${x.niche}</strong></p>
+          </div>
+          <div class="actions">
+            <button class="btn btn-bot" onclick='copyPrompt(this, ${JSON.stringify(prompt)})'>🤖 Copiar para Bot</button>
+            <a class="btn btn-demo" href="${x.demo}" ${x.demo.startsWith('http')?'target="_blank"':''}>👀 Demo base</a>
+          </div>
+        </article>`;
+      }).join("");
+    }
+
+    window.copyPrompt = async (btn, text) => {
+      try {
+        await navigator.clipboard.writeText(text);
+        const prev = btn.textContent;
+        btn.textContent = "✅ ¡Copiado! Pégalo en Telegram";
+        setTimeout(() => btn.textContent = prev, 2200);
+      } catch {
+        prompt("Copia esta orden para tu bot de Telegram:", text);
+      }
+    };
+
+    document.getElementById("q").oninput = render;
+    renderCats(); render();
+  </script>
+</body>
+</html>

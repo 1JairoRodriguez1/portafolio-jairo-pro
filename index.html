@@ -8,20 +8,23 @@
     :root { --bg:#070b14; --card:#10182b; --border:#243356; --text:#f8fafc; --muted:#94a3b8; --accent:#38bdf8; --green:#22c55e; }
     * { box-sizing:border-box; }
     body { margin:0; font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif; background:radial-gradient(circle at top,#172554,#070b14 55%); color:var(--text); }
-    .wrap { max-width:1100px; margin:0 auto; padding:36px 18px 64px; }
-    .hero { text-align:center; max-width:720px; margin:0 auto 34px; }
+    .wrap { max-width:1140px; margin:0 auto; padding:34px 18px 64px; }
+    .hero { text-align:center; max-width:760px; margin:0 auto 30px; }
     .pill { display:inline-block; background:rgba(56,189,248,.14); color:var(--accent); border:1px solid rgba(56,189,248,.35); padding:6px 14px; border-radius:999px; font-size:.8rem; font-weight:700; }
-    h1 { margin:14px 0 10px; font-size:2.1rem; line-height:1.15; }
+    h1 { margin:14px 0 10px; font-size:2.05rem; line-height:1.15; }
     .hero p { margin:0; color:var(--muted); font-size:1rem; line-height:1.55; }
+    .banner-100 { margin:0 auto 26px; background:linear-gradient(135deg,#0f172a,#1e3a8a); border:1px solid #38bdf8; border-radius:18px; padding:20px 22px; display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:14px; }
+    .banner-100 h2 { margin:0 0 4px; font-size:1.18rem; }
+    .banner-100 p { margin:0; color:#cbd5e1; font-size:.88rem; }
     .grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(300px,1fr)); gap:18px; }
     .card { background:var(--card); border:1px solid var(--border); border-radius:18px; padding:22px; display:flex; flex-direction:column; justify-content:space-between; gap:14px; transition:transform .15s,border-color .15s; }
     .card:hover { transform:translateY(-3px); border-color:var(--accent); }
     .icon { font-size:2rem; }
-    .card h2 { margin:8px 0 6px; font-size:1.15rem; }
-    .card p { margin:0; color:var(--muted); font-size:.88rem; line-height:1.5; }
+    .card h2 { margin:8px 0 6px; font-size:1.12rem; }
+    .card p { margin:0; color:var(--muted); font-size:.86rem; line-height:1.5; }
     .tag-row { display:flex; flex-wrap:wrap; gap:6px; margin-top:10px; }
     .tag { background:#182440; color:#cbd5e1; font-size:.73rem; padding:4px 9px; border-radius:999px; }
-    .btn { display:inline-block; text-align:center; text-decoration:none; background:var(--accent); color:#082f49; font-weight:800; padding:11px 14px; border-radius:11px; font-size:.9rem; }
+    .btn { display:inline-block; text-align:center; text-decoration:none; background:var(--accent); color:#082f49; font-weight:800; padding:11px 16px; border-radius:11px; font-size:.9rem; }
     .cta-box { margin-top:34px; text-align:center; background:var(--card); border:1px solid var(--border); border-radius:18px; padding:26px 20px; }
     .btn-wa { display:inline-block; margin-top:12px; text-decoration:none; background:var(--green); color:#052e16; font-weight:800; padding:13px 22px; border-radius:12px; }
   </style>
@@ -30,16 +33,24 @@
   <div class="wrap">
     <header class="hero">
       <span class="pill">PORTAFOLIO EN VIVO · JAIRO RODRÍGUEZ</span>
-      <h1>Soluciones Web y Automatización listas para tu negocio</h1>
+      <h1>9 Aplicaciones en Vivo + 100 Soluciones listas para tu negocio</h1>
       <p>Prueba en vivo cada una de estas aplicaciones interactivas. Todas se entregan personalizadas con el logo, colores, productos y WhatsApp de tu empresa.</p>
     </header>
+
+    <div class="banner-100">
+      <div>
+        <h2>🏭 Catálogo Interactivo de 100 Ideas de Software por Industria</h2>
+        <p>Explora las 100 soluciones que podemos construir para tu negocio (con precios y generación rápida).</p>
+      </div>
+      <a class="btn" href="./catalogo-100-ideas.html">Ver las 100 Ideas →</a>
+    </div>
 
     <section class="grid">
       <article class="card">
         <div>
           <div class="icon">🍔</div>
           <h2>Menú Digital + Pedidos WhatsApp</h2>
-          <p>Catálogo interactivo con categorías, buscador, carrito en vivo, dirección de entrega y envío automático del ticket al WhatsApp del negocio.</p>
+          <p>Catálogo interactivo con categorías, buscador, carrito en vivo, dirección y ticket automático al WhatsApp del negocio.</p>
           <div class="tag-row"><span class="tag">Restaurantes</span><span class="tag">Tiendas</span><span class="tag">WhatsApp</span></div>
         </div>
         <a class="btn" href="./menu-pedidos-whatsapp.html">Probar Demo en Vivo →</a>
@@ -49,7 +60,7 @@
         <div>
           <div class="icon">📅</div>
           <h2>Sistema de Agendamiento de Citas</h2>
-          <p>Reserva online por servicio, especialista, fecha y hora con confirmación inmediata por WhatsApp y recordatorio descargable (.ics).</p>
+          <p>Reserva online por servicio, especialista, fecha y hora con confirmación por WhatsApp y recordatorio (.ics).</p>
           <div class="tag-row"><span class="tag">Clínicas</span><span class="tag">Barberías</span><span class="tag">Talleres</span></div>
         </div>
         <a class="btn" href="./agenda-citas-pro.html">Probar Demo en Vivo →</a>
@@ -59,7 +70,7 @@
         <div>
           <div class="icon">📱</div>
           <h2>Tarjeta Digital Interactiva + QR</h2>
-          <p>Tarjeta ejecutiva con botones directos, descarga de contacto (.vcf) al celular en 1 toque y código QR automático para compartir en persona.</p>
+          <p>Tarjeta ejecutiva con botones directos, descarga de contacto (.vcf) en 1 toque y código QR automático.</p>
           <div class="tag-row"><span class="tag">Ejecutivos</span><span class="tag">Inmobiliarias</span><span class="tag">QR</span></div>
         </div>
         <a class="btn" href="./tarjeta-digital-qr.html">Probar Demo en Vivo →</a>
@@ -69,7 +80,7 @@
         <div>
           <div class="icon">📦</div>
           <h2>MiniPOS: Ventas e Inventario</h2>
-          <p>Control de stock con alertas, caja rápida, cierre del día en tiempo real y exportación de reportes de ventas a Excel (.csv).</p>
+          <p>Control de stock con alertas, caja rápida, cierre del día en tiempo real y exportación a Excel (.csv).</p>
           <div class="tag-row"><span class="tag">Ferreterías</span><span class="tag">Comercios</span><span class="tag">Excel</span></div>
         </div>
         <a class="btn" href="./pos-inventario-pyme.html">Probar Demo en Vivo →</a>
@@ -77,9 +88,39 @@
 
       <article class="card">
         <div>
+          <div class="icon">🔧</div>
+          <h2>TallerPro: Órdenes de Servicio</h2>
+          <p>Control de reparaciones de celulares, PC, motos y autos con estados y aviso al cliente por WhatsApp en 1 clic.</p>
+          <div class="tag-row"><span class="tag">Talleres</span><span class="tag">Soporte Técnico</span><span class="tag">WhatsApp</span></div>
+        </div>
+        <a class="btn" href="./ordenes-servicio-taller.html">Probar Demo en Vivo →</a>
+      </article>
+
+      <article class="card">
+        <div>
+          <div class="icon">💰</div>
+          <h2>CobraFácil: Cartera y Cobros</h2>
+          <p>Control de cuentas por cobrar, abonos parciales y recordatorios amables de pago por WhatsApp en 1 toque.</p>
+          <div class="tag-row"><span class="tag">Cartera</span><span class="tag">Fiados</span><span class="tag">Cobranza</span></div>
+        </div>
+        <a class="btn" href="./control-cartera-cobros.html">Probar Demo en Vivo →</a>
+      </article>
+
+      <article class="card">
+        <div>
+          <div class="icon">🏠</div>
+          <h2>InmoPro: Portal Inmobiliario</h2>
+          <p>Catálogo de propiedades en venta y arriendo con filtros por zona, calculadora de cuota mensual y citas por WhatsApp.</p>
+          <div class="tag-row"><span class="tag">Inmobiliarias</span><span class="tag">Crédito</span><span class="tag">Ventas</span></div>
+        </div>
+        <a class="btn" href="./portal-inmobiliario.html">Probar Demo en Vivo →</a>
+      </article>
+
+      <article class="card">
+        <div>
           <div class="icon">📄</div>
           <h2>Cotizador Pro PDF para Pymes</h2>
-          <p>Genera cotizaciones profesionales en PDF con logo, consecutivo, IVA, descuento, historial guardado y resumen por WhatsApp.</p>
+          <p>Genera cotizaciones profesionales en PDF con logo, consecutivo, IVA, descuento, historial y envío por WhatsApp.</p>
           <div class="tag-row"><span class="tag">Pymes</span><span class="tag">PDF</span><span class="tag">Cotizaciones</span></div>
         </div>
         <a class="btn" href="https://1jairorodriguez1.github.io/cotizador-pyme-pro/" target="_blank">Probar Demo en Vivo →</a>
@@ -89,8 +130,8 @@
         <div>
           <div class="icon">🚀</div>
           <h2>Landing Page Corporativa + IA</h2>
-          <p>Página profesional de servicios, planes de precios y captura de clientes potenciales conectada directamente a WhatsApp.</p>
-          <div class="tag-row"><span class="tag">Empresas</span><span class="tag">Servicios</span><span class="tag">Ventas</span></div>
+          <p>Página profesional de servicios, planes de precios y captura de clientes potenciales conectada a WhatsApp.</p>
+          <div class="tag-row"><span class="tag">Empresas</span><span class="tag">Servicios</span><span class="tag">IA</span></div>
         </div>
         <a class="btn" href="https://1jairorodriguez1.github.io/web-empresa-demo/" target="_blank">Probar Demo en Vivo →</a>
       </article>
@@ -104,4 +145,3 @@
   </div>
 </body>
 </html>
-
